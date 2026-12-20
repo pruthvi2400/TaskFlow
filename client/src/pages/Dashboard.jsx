@@ -1,33 +1,49 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useProjects } from '../hooks/useProjects.js';
 import { projectApi } from '../api/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SkeletonLoader } from '../components/common/SkeletonLoader.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { ErrorState } from '../components/common/ErrorState.jsx';
+import {
+  LayoutDashboard,
+  CheckCircle,
+  AlertCircle,
+  Clock,
+} from 'lucide-react';
 
 const statColors = {
-  total: 'text-blue-600 bg-blue-50',
-  completed: 'text-emerald-600 bg-emerald-50',
-  pending: 'text-amber-600 bg-amber-50',
-  overdue: 'text-red-600 bg-red-50',
+  total: { bg: 'bg-blue-50', border: 'border-blue-100' },
+  completed: { bg: 'bg-emerald-50', border: 'border-emerald-100' },
+  pending: { bg: 'bg-amber-50', border: 'border-amber-100' },
+  overdue: { bg: 'bg-red-50', border: 'border-red-100' },
 };
 
-const StatCard = ({ title, value, color, icon, trend }) => {
+const statIcons = {
+  total: LayoutDashboard,
+  completed: CheckCircle,
+  pending: Clock,
+  overdue: AlertCircle,
+};
+
+const StatCard = ({ title, value, color, Icon: IconComponent, trend }) => {
+  const { bg, border } = statColors[color] || statColors.total;
+
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-emerald-100 p-6">
+    <div className="bg-white rounded-xl shadow-sm border p-6">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">{title}</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-          {trend && (
+          {trend !== undefined && (
             <p className={`text-xs font-medium ${trend >= 0 ? 'text-emerald-600' : 'text-red-600'} mt-1 flex items-center gap-1`}>
               {trend >= 0 ? '↑' : '↓'} {Math.abs(trend)}% vs last period
             </p>
           )}
         </div>
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}>
-          <span className="text-xl">{icon}</span>
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${bg} ${border}`}>
+          <IconComponent className="w-5 h-5" />
         </div>
       </div>
     </div>
@@ -104,7 +120,7 @@ export const Dashboard = () => {
 
   if (projectsLoading || tasksLoading) {
     return (
-      <div className="space-y-6">
+      <div className="max-w-7xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
         </div>
@@ -144,13 +160,13 @@ export const Dashboard = () => {
 
   if (totalProjects === 0) {
     return (
-      <div className="space-y-6">
+      <div className="max-w-7xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
         </div>
         <EmptyState
           title="No projects yet"
-          description="Create your first project to get started."
+          description="Create your first project to get started tracking tasks and collaborating with your team."
           actionLabel="Create Project"
           icon="📁"
         />
@@ -159,7 +175,7 @@ export const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
@@ -167,49 +183,62 @@ export const Dashboard = () => {
             Welcome back, {user?.email?.split('@')[0] || 'User'}
           </p>
         </div>
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="font-medium">Online</span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Total Projects"
           value={totalProjects}
-          color={statColors.total}
-          icon="📁"
+          color="total"
+          Icon={statIcons.total}
         />
         <StatCard
           title="Total Tasks"
           value={totalTasks}
-          color="text-blue-600 bg-blue-50"
-          icon="✅"
+          color="pending"
+          Icon={statIcons.pending}
         />
         <StatCard
           title="Completed"
           value={completedTasks}
-          color={statColors.completed}
-          icon="🎯"
+          color="completed"
+          Icon={statIcons.completed}
         />
         <StatCard
           title="Overdue"
           value={overdueTasks}
-          color={statColors.overdue}
-          icon="⚠️"
+          color="overdue"
+          Icon={statIcons.overdue}
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-emerald-100 p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">Recent Projects</h3>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-bold text-gray-900">Recent Projects</h3>
+            <a
+              href="/projects"
+              className="text-sm font-medium text-emerald-700 hover:text-emerald-600"
+            >
+              View all →
+            </a>
+          </div>
           <div className="space-y-3">
             {recentProjects.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                className="flex items-center gap-4 p-3 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer group"
+                onClick={() => {}}
               >
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 font-medium">
                   {p.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-medium text-gray-900">{p.name}</h4>
+                  <h4 className="font-medium text-gray-900 group-hover:text-emerald-700 transition-colors">{p.name}</h4>
                   <p className="text-sm text-gray-500">
                     {p.memberCount} member{p.memberCount !== 1 ? 's' : ''}
                   </p>
@@ -223,16 +252,20 @@ export const Dashboard = () => {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-emerald-100 p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">Upcoming Deadlines</h3>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-bold text-gray-900">Upcoming Deadlines</h3>
+          </div>
           {upcomingDeadlines.length === 0 ? (
-            <p className="text-gray-500 text-sm">No upcoming deadlines</p>
+            <div className="flex items-center justify-center py-8 text-gray-400 text-sm">
+              No upcoming deadlines
+            </div>
           ) : (
             <ul className="space-y-3">
               {upcomingDeadlines.map((t) => {
                 const dueDate = new Date(t.dueDate);
                 const isOverdue = dueDate < todayStart && t.status !== 'Done';
                 return (
-                  <li key={t.id} className="flex items-center gap-3 p-3 rounded-lg border border-gray-100">
+                  <li key={t.id} className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 bg-gray-50">
                     <span className="text-xs font-medium px-2 py-1 rounded-full ${
                       t.priority === 'Urgent'
                         ? 'bg-red-100 text-red-700'

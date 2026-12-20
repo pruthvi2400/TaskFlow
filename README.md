@@ -1,6 +1,6 @@
 # TaskFlow
 
-TaskFlow is a full-stack task and project management application. It helps teams organize work by creating projects, adding members, creating and assigning tasks, tracking status and priority, setting due dates, and viewing dashboard statistics — all with secure authentication.
+TaskFlow is a full-stack task and project management application. It helps teams organize work by creating projects, adding members, creating and assigning tasks, tracking status and priority, setting due dates, viewing dashboard statistics, and managing tasks on a Kanban board — all with secure authentication.
 
 ## Key Features
 
@@ -12,8 +12,30 @@ TaskFlow is a full-stack task and project management application. It helps teams
 - **Status Tracking** — Track tasks with statuses: `Todo`, `In Progress`, `In Review`, `Done`.
 - **Priorities** — Assign priority levels: `Low`, `Medium`, `High`, `Urgent`.
 - **Due Dates** — Set due dates on tasks; overdue tasks are flagged visually.
-- **Access Control** — Project owners can update/delete projects and tasks. Members can view tasks but cannot modify projects owned by others. Users cannot access tasks belonging to another project.
+- **Access Control** — Project owners can update/delete projects and delete tasks. Any project member can create and update tasks within a project they belong to. Members can view tasks but cannot modify projects owned by others. Users cannot access tasks belonging to another project (returns 404).
+- **Drag-and-Drop Kanban** — View all tasks across projects on a Kanban board with Todo, In Progress, In Review, and Done columns. Drag tasks between columns to update status, synchronized with the backend.
 - **Activity Logging** — Project and task actions (create, update, delete, assign, status change) are logged.
+
+## Implemented vs. In Progress
+
+The following table distinguishes fully implemented features from those that are partially built or planned.
+
+| Feature | Backend API | Frontend UI | Status |
+|---------|-------------|-------------|--------|
+| Authentication (register, login, logout, me, refresh) | ✅ Implemented | ✅ Implemented (Login, Register pages) | Complete |
+| Protected routes | ✅ Middleware | ✅ `ProtectedRoute` component | Complete |
+| Dashboard statistics | ✅ API data | ✅ `Dashboard` page | Complete |
+| Project CRUD | ✅ Implemented | ✅ `ProjectsPage`, `ProjectDetails` | Complete |
+| Project membership (add/remove members) | ✅ Implemented | ✅ `ProjectDetails` member section | Complete |
+| Task CRUD | ✅ Implemented | ✅ `TaskFormModal`, `TaskList`, `TaskCard` | Complete |
+| Task assignment | ✅ Implemented | ✅ Assignee dropdown + "Assign to me" | Complete |
+| Task status & priority | ✅ Implemented | ✅ Dropdowns in task form | Complete |
+| Task due dates & overdue indicators | ✅ Implemented | ✅ Due date picker + overdue badge | Complete |
+| Cross-project access prevention | ✅ Implemented (404) | ✅ Enforced via API responses | Complete |
+| Sidebar "Tasks" link (`/tasks`) | — | ✅ `TasksPage` route added | Complete |
+| Kanban board view | ✅ Task status update API | ✅ `TasksPage` with drag-and-drop | Complete |
+| Task comments / attachments | — | ❌ Not implemented | Planned |
+| Email notifications | — | ❌ Not implemented | Planned |
 
 ## Technology Stack
 
@@ -82,7 +104,8 @@ TaskFlow/
 │   │   │   ├── Login.jsx
 │   │   │   ├── ProjectsPage.jsx
 │   │   │   ├── ProjectDetails.jsx
-│   │   │   └── Register.jsx
+│   │   │   ├── Register.jsx
+│   │   │   └── TasksPage.jsx
 │   │   └── assets/
 │   └── README.md                # Frontend-specific README (do not modify)
 └── server/                      # Node.js + Express backend

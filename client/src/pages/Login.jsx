@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { AlertCircle } from 'lucide-react';
+import { Input } from '../components/ui/Input.jsx';
 
 export const Login = () => {
   const [email, setEmail] = useState('');
@@ -33,9 +35,24 @@ export const Login = () => {
       toast.success('Welcome back!');
       navigate('/dashboard', { replace: true });
     } catch (error) {
-      const message =
-        error.response?.data?.error?.message || 'Login failed. Please try again.';
-      toast.error(message);
+      if (error.response?.status === 400) {
+        const details = error.response.data.error?.details || [];
+        const fieldErrors = {};
+        details.forEach((d) => {
+          if (d.path) fieldErrors[d.path] = d.message;
+        });
+        setErrors(fieldErrors);
+        const firstMessage = details[0]?.message || 'Invalid input. Please check the form.';
+        toast.error(firstMessage);
+      } else if (error.response?.status === 401) {
+        const message = error.response.data.error?.message || 'Invalid email or password.';
+        toast.error(message);
+        setErrors({ server: message });
+      } else {
+        const message = 'Unable to connect to the server. Please try again.';
+        toast.error(message);
+        setErrors({ server: message });
+      }
     } finally {
       setLoading(false);
     }
@@ -45,49 +62,54 @@ export const Login = () => {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-emerald-100 p-8">
         <div className="text-center mb-8">
-          <span className="text-2xl font-bold text-emerald-700 tracking-tight">TaskFlow</span>
-          <p className="mt-2 text-sm text-gray-600">Sign in to your account</p>
+          <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mx-auto mb-4">
+            <span className="text-2xl font-bold text-emerald-700 tracking-tight">TaskFlow</span>
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">Sign in to your account</h2>
+          <p className="text-gray-600">Welcome back. Please enter your credentials.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all disabled:opacity-70"
-              placeholder="you@example.com"
-              disabled={loading}
-            />
-            {errors.email && (
-              <p className="mt-1.5 text-xs text-red-600">{errors.email}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all disabled:opacity-70"
-              placeholder="••••••••"
-              disabled={loading}
-            />
-            {errors.password && (
-              <p className="mt-1.5 text-xs text-red-600">{errors.password}</p>
-            )}
-          </div>
-
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {errors.server && (
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-red-50 border border-red-100">
+              <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+              <p className="text-sm text-red-700">{errors.server}</p>
+            </div>
+          )}
+          <Input
+            label="Email address"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={errors.email}
+            required
+            placeholder="you@example.com"
+            disabled={loading}
+          />
+          <Input
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={errors.password}
+            required
+            placeholder="••••••••"
+            disabled={loading}
+          />
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full py-3 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            {loading ? (
+              <>
+                <svg className="w-4 h-4 animate-spin text-current" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Signing in...
+              </>
+            ) : 'Sign in'}
           </button>
         </form>
 

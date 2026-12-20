@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useProjects, useDeleteProject } from '../hooks/useProjects.js';
+import { useProjects, useDeleteProject, useUpdateProject } from '../hooks/useProjects.js';
 import { CreateProjectModal } from '../components/projects/CreateProjectModal.jsx';
 import { ProjectCard } from '../components/projects/ProjectCard.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { ErrorState } from '../components/common/ErrorState.jsx';
 import { SkeletonLoader } from '../components/common/SkeletonLoader.jsx';
 import toast from 'react-hot-toast';
+import { Button } from '../components/ui/Button.jsx';
+import { Input } from '../components/ui/Input.jsx';
 
 export const ProjectsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -33,6 +35,18 @@ export const ProjectsPage = () => {
     },
   });
 
+  const updateProject = useUpdateProject({
+    onSuccess: () => {
+      toast.success('Project updated successfully');
+      refetchProjects();
+    },
+    onError: (error) => {
+      const message =
+        error.response?.data?.error?.message || 'Failed to update project';
+      toast.error(message);
+    },
+  });
+
   const filteredProjects = (projects || []).filter((p) =>
     p.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -51,12 +65,9 @@ export const ProjectsPage = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
-          <button
-            className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
-            onClick={() => setShowCreateModal(true)}
-          >
+          <Button onClick={() => setShowCreateModal(true)}>
             + New Project
-          </button>
+          </Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -68,6 +79,13 @@ export const ProjectsPage = () => {
             </div>
           ))}
         </div>
+        {showCreateModal && (
+          <CreateProjectModal
+            isOpen={showCreateModal}
+            onClose={() => setShowCreateModal(false)}
+            onSuccess={() => refetchProjects()}
+          />
+        )}
       </div>
     );
   }
@@ -87,20 +105,16 @@ export const ProjectsPage = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
-          <button
-            className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
-            onClick={() => setShowCreateModal(true)}
-          >
+          <Button onClick={() => setShowCreateModal(true)}>
             + New Project
-          </button>
+          </Button>
         </div>
         <div className="relative">
-          <input
-            type="text"
-            placeholder="Search projects..."
+          <Input
+            label="Search projects"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+            placeholder="Search projects..."
           />
         </div>
         <EmptyState
@@ -110,6 +124,13 @@ export const ProjectsPage = () => {
           icon="📁"
           action={() => setShowCreateModal(true)}
         />
+        {showCreateModal && (
+          <CreateProjectModal
+            isOpen={showCreateModal}
+            onClose={() => setShowCreateModal(false)}
+            onSuccess={() => refetchProjects()}
+          />
+        )}
       </div>
     );
   }
@@ -123,21 +144,17 @@ export const ProjectsPage = () => {
             Manage your projects and team collaboration
           </p>
         </div>
-        <button
-          className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
-          onClick={() => setShowCreateModal(true)}
-        >
+        <Button onClick={() => setShowCreateModal(true)}>
           + New Project
-        </button>
+        </Button>
       </div>
 
       <div className="relative">
-        <input
-          type="text"
-          placeholder="Search projects..."
+        <Input
+          label="Search projects"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+          placeholder="Search projects..."
         />
       </div>
 
@@ -150,7 +167,10 @@ export const ProjectsPage = () => {
             onUpdate={(p) => {
               const newName = prompt('Enter new project name:', p.name);
               if (newName && newName.trim()) {
-                // Will be handled by edit in project details
+                updateProject.mutate({
+                  projectId: p.id,
+                  data: { name: newName.trim() },
+                });
               }
             }}
           />
@@ -166,9 +186,9 @@ export const ProjectsPage = () => {
       )}
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
+        <div className="fixed inset-0 z-40 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDeleteConfirm(null)} />
+          <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
             <h3 className="text-lg font-bold text-gray-900 mb-2">
               Delete Project
             </h3>

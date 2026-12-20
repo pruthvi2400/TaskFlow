@@ -1,6 +1,7 @@
 import { useAuth } from '../../context/AuthContext';
+import { Menu } from 'lucide-react';
 
-export const Header = () => {
+export const Header = ({ onToggleSidebar }) => {
   const { user } = useAuth();
 
   return (
@@ -8,12 +9,11 @@ export const Header = () => {
       <div className="flex h-full items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-4">
           <button
+            onClick={onToggleSidebar}
             className="md:hidden p-2 text-emerald-700 hover:bg-emerald-50 rounded-lg"
             aria-label="Toggle navigation"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Menu className="w-6 h-6" />
           </button>
           <span className="text-xl font-bold text-emerald-700 tracking-tight">TaskFlow</span>
         </div>

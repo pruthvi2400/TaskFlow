@@ -7,6 +7,7 @@ import { Register } from './pages/Register.jsx'
 import { ProtectedRoute } from './components/ProtectedRoute.jsx'
 import { ProjectsPage } from './pages/ProjectsPage.jsx'
 import { ProjectDetails } from './pages/ProjectDetails.jsx'
+import { TasksPage } from './pages/TasksPage.jsx'
 
 const LoginPage = () => {
   const { isAuthenticated } = useAuth()
@@ -44,6 +45,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetails />} />
+          <Route path="/tasks" element={<TasksPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

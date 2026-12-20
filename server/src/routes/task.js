@@ -2,8 +2,10 @@ import express from 'express';
 import { authenticate } from '../middleware/authMiddleware.js';
 import {
   createTaskSchema,
+  taskIdSchema,
   updateTaskSchema,
   validate,
+  validateParams,
 } from '../validators/project.js';
 import {
   createTaskService,
@@ -38,7 +40,7 @@ router.get('/', async (req, res) => {
   });
 });
 
-router.get('/:taskId', async (req, res) => {
+router.get('/:taskId', validateParams(taskIdSchema), async (req, res) => {
   const task = await getTaskService(req.params.taskId, req.params.projectId, req.user.userId);
   return res.json({
     success: true,
@@ -46,7 +48,7 @@ router.get('/:taskId', async (req, res) => {
   });
 });
 
-router.put('/:taskId', validate(updateTaskSchema), async (req, res) => {
+router.put('/:taskId', validateParams(taskIdSchema), validate(updateTaskSchema), async (req, res) => {
   const task = await updateTaskService(req.params.taskId, req.params.projectId, req.user.userId, req.body);
   return res.json({
     success: true,
@@ -54,7 +56,7 @@ router.put('/:taskId', validate(updateTaskSchema), async (req, res) => {
   });
 });
 
-router.delete('/:taskId', async (req, res) => {
+router.delete('/:taskId', validateParams(taskIdSchema), async (req, res) => {
   await deleteTaskService(req.params.taskId, req.params.projectId, req.user.userId);
   return res.json({
     success: true,
@@ -62,7 +64,7 @@ router.delete('/:taskId', async (req, res) => {
   });
 });
 
-router.post('/:taskId/assign', async (req, res) => {
+router.post('/:taskId/assign', validateParams(taskIdSchema), async (req, res) => {
   const { assigneeId } = req.body;
   if (!assigneeId) {
     return res.status(400).json({

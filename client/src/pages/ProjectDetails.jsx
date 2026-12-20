@@ -19,6 +19,18 @@ import { SkeletonLoader } from '../components/common/SkeletonLoader.jsx';
 import { TaskList } from '../components/tasks/TaskList.jsx';
 import { TaskFormModal } from '../components/tasks/TaskFormModal.jsx';
 import toast from 'react-hot-toast';
+import { Button } from '../components/ui/Button.jsx';
+import {
+  Edit2,
+  Plus,
+  Trash2,
+  ArrowLeft,
+  Users,
+  Mail,
+  Calendar,
+  X,
+  List,
+} from 'lucide-react';
 
 export const ProjectDetails = () => {
   const { projectId } = useParams();
@@ -95,9 +107,6 @@ export const ProjectDetails = () => {
     },
   });
 
-  const tasks = project?.tasks || [];
-  const isOwner = project.owner?.id === user?.id;
-
   if (projectLoading || usersLoading) {
     return (
       <div className="space-y-6">
@@ -123,6 +132,22 @@ export const ProjectDetails = () => {
     );
   }
 
+  if (!project) {
+    return (
+      <ErrorState
+        title="Project not found"
+        message="The requested project does not exist or could not be loaded."
+        onRetry={() => navigate('/projects')}
+      />
+    );
+  }
+
+  const tasks = project.tasks || [];
+  const isOwner = project.owner === user?.id;
+  const ownerMember = project.members?.find((m) => m.role === 'owner');
+  const ownerEmail =
+    users?.find((u) => u.id === (ownerMember?.user?.id || ownerMember?.user))?.email ||
+    'Unknown';
   const memberCount = project.members?.length || 0;
 
   const handleSave = () => {
@@ -196,7 +221,6 @@ export const ProjectDetails = () => {
   const handleConfirmDeleteTask = () => {
     if (!deleteTaskConfirm) return;
     deleteTask.mutate({ projectId: project.id, taskId: deleteTaskConfirm.id });
-    setDeleteTaskConfirm(null);
   };
 
   const handleAssignTask = (task) => {
@@ -224,35 +248,27 @@ export const ProjectDetails = () => {
         </div>
         <div className="flex gap-3">
           {isOwner && (
-            <button
-              onClick={() => {
-                setEditName(project.name);
-                setEditDescription(project.description || '');
-                setShowEdit(true);
-              }}
-              className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
-            >
+            <Button variant="ghost" size="sm" onClick={() => {
+              setEditName(project.name);
+              setEditDescription(project.description || '');
+              setShowEdit(true);
+            }}>
+              <Edit2 className="w-4 h-4 mr-2" />
               Edit
-            </button>
+            </Button>
           )}
-          <button
-            onClick={handleCreateTask}
-            className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
-          >
+          <Button onClick={handleCreateTask}>
+            <Plus className="w-4 h-4 mr-2" />
             + Task
-          </button>
-          <button
-            onClick={handleDelete}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
-          >
+          </Button>
+          <Button variant="danger" size="sm" onClick={handleDelete}>
+            <Trash2 className="w-4 h-4 mr-2" />
             Delete
-          </button>
-          <button
-            onClick={() => navigate('/projects')}
-            className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-          >
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate('/projects')}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
             Back
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -260,18 +276,17 @@ export const ProjectDetails = () => {
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-emerald-100 p-6">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-emerald-600" />
               <h3 className="text-lg font-bold text-gray-900">Project Members</h3>
-              <span className="text-sm font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+              <span className="text-sm font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full ml-2">
                 {memberCount} members
               </span>
             </div>
             {isOwner && (
-              <button
-                onClick={handleCreateTask}
-                className="px-3 py-1.5 bg-emerald-700 text-white rounded text-sm font-medium hover:bg-emerald-800 transition-colors"
-              >
+              <Button variant="ghost" size="sm" onClick={handleCreateTask}>
+                <Plus className="w-4 h-4 mr-2" />
                 + Add Task
-              </button>
+              </Button>
             )}
           </div>
 
@@ -311,7 +326,10 @@ export const ProjectDetails = () => {
 
           {isOwner && users && (
             <div className="mt-6 pt-6 border-t border-gray-100">
-              <h4 className="text-sm font-medium text-gray-700 mb-3">Add Member</h4>
+              <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Add Member
+              </h4>
               <div className="flex gap-3">
                 <select
                   value={selectedMemberId}
@@ -327,13 +345,13 @@ export const ProjectDetails = () => {
                       </option>
                     ))}
                 </select>
-                <button
+                <Button
                   onClick={handleAddMember}
                   disabled={!selectedMemberId || addMember.isPending}
                   className="px-4 py-2.5 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors disabled:opacity-70"
                 >
                   {addMember.isPending ? 'Adding...' : 'Add'}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -341,7 +359,10 @@ export const ProjectDetails = () => {
 
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-emerald-100 p-6 mt-6 lg:mt-0">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-gray-900">Tasks ({tasks.length})</h3>
+            <div className="flex items-center gap-2">
+              <List className="w-5 h-5 text-emerald-600" />
+              <h3 className="text-lg font-bold text-gray-900">Tasks ({tasks.length})</h3>
+            </div>
           </div>
           <TaskList
             tasks={tasks}
@@ -352,11 +373,14 @@ export const ProjectDetails = () => {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-emerald-100 p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-6">Project Info</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-emerald-600" />
+            Project Info
+          </h3>
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <span className="w-24 text-sm font-medium text-gray-500">Owner</span>
-              <span className="text-sm text-gray-900">{project.owner?.email || 'Unknown'}</span>
+              <span className="text-sm text-gray-900">{ownerEmail}</span>
             </div>
             <div className="flex items-center gap-4">
               <span className="w-24 text-sm font-medium text-gray-500">Created</span>
@@ -375,10 +399,18 @@ export const ProjectDetails = () => {
       </div>
 
       {showEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-40 flex items-center justify-center">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowEdit(false)} />
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
-            <h3 className="text-lg font-bold text-gray-900 mb-6">Edit Project</h3>
+          <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-bold text-gray-900">Edit Project</h3>
+              <button
+                onClick={() => setShowEdit(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Project Name</label>
@@ -419,9 +451,9 @@ export const ProjectDetails = () => {
       )}
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-40 flex items-center justify-center">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDeleteConfirm(false)} />
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
+          <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
             <h3 className="text-lg font-bold text-gray-900 mb-2">Delete Project</h3>
             <p className="text-gray-600 mb-6">
               Are you sure you want to delete "{project.name}"? This action cannot be undone.
@@ -449,9 +481,9 @@ export const ProjectDetails = () => {
       )}
 
       {deleteTaskConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-40 flex items-center justify-center">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDeleteTaskConfirm(null)} />
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
+          <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
             <h3 className="text-lg font-bold text-gray-900 mb-2">Delete Task</h3>
             <p className="text-gray-600 mb-6">
               Are you sure you want to delete "{deleteTaskConfirm.title}"? This action cannot be undone.

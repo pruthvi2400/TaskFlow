@@ -147,7 +147,7 @@ export const useUpdateTask = () => {
   });
 };
 
-export const useDeleteTask = () => {
+export const useDeleteTask = (options = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -155,7 +155,9 @@ export const useDeleteTask = () => {
     onSuccess: (_, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: projectKeys.tasks(projectId) });
       queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId) });
+      options.onSuccess?.();
     },
+    onError: options.onError,
   });
 };
 
