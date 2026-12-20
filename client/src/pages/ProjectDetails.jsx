@@ -11,6 +11,7 @@ import {
   useUpdateTask,
   useDeleteTask,
   useAssignTask,
+  useTasks,
 } from '../hooks/useProjects.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
@@ -50,6 +51,11 @@ export const ProjectDetails = () => {
 
   const { data: project, isLoading: projectLoading, error: projectError } = useProject(projectId);
   const { data: users, isLoading: usersLoading } = useUsers();
+  const {
+    data: projectTasks,
+    isLoading: tasksLoading,
+    error: tasksError,
+  } = useTasks(projectId);
 
   const updateProject = useUpdateProject();
   const deleteProject = useDeleteProject({
@@ -107,7 +113,7 @@ export const ProjectDetails = () => {
     },
   });
 
-  if (projectLoading || usersLoading) {
+  if (projectLoading || usersLoading || tasksLoading) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -122,7 +128,7 @@ export const ProjectDetails = () => {
     );
   }
 
-  if (projectError) {
+  if (projectError || tasksError) {
     return (
       <ErrorState
         title="Failed to load project"
@@ -142,7 +148,7 @@ export const ProjectDetails = () => {
     );
   }
 
-  const tasks = project.tasks || [];
+  const tasks = projectTasks || [];
   const isOwner = project.owner === user?.id;
   const ownerMember = project.members?.find((m) => m.role === 'owner');
   const ownerEmail =
@@ -218,24 +224,37 @@ export const ProjectDetails = () => {
     setDeleteTaskConfirm(task);
   };
 
-  const handleConfirmDeleteTask = () => {
+  const handleConfirmDeleteTask = async () => {
     if (!deleteTaskConfirm) return;
-    deleteTask.mutate({ projectId: project.id, taskId: deleteTaskConfirm.id });
+    try {
+      await deleteTask.mutateAsync({
+        projectId: project.id,
+        taskId: deleteTaskConfirm.id,
+      });
+      setDeleteTaskConfirm(null);
+    } catch {
+      // Error toast handled by useDeleteTask onError
+    }
   };
 
-  const handleAssignTask = (task) => {
-    assignTask.mutate({
-      projectId: project.id,
-      taskId: task.id,
-      userId: user.id,
-    });
+  const handleAssignTask = async (task) => {
+    if (assignTask.isPending) return;
+    try {
+      await assignTask.mutateAsync({
+        projectId: project.id,
+        taskId: task.id,
+        userId: user.id,
+      });
+    } catch {
+      // Error toast handled by useAssignTask onError
+    }
   };
 
-  const handleTaskSubmit = ({ projectId: pid, taskId, data }) => {
+  const handleTaskSubmit = async ({ projectId: pid, taskId, data }) => {
     if (taskId) {
-      updateTask.mutate({ projectId: pid, taskId, data });
+      await updateTask.mutateAsync({ projectId: pid, taskId, data });
     } else {
-      createTask.mutate({ projectId: pid, data });
+      await createTask.mutateAsync({ projectId: pid, data });
     }
   };
 
@@ -515,6 +534,7 @@ export const ProjectDetails = () => {
           task={editingTask}
           projectId={project.id}
           members={project.members}
+          users={users}
         />
       )}
     </div>

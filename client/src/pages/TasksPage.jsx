@@ -218,25 +218,28 @@ export const TasksPage = () => {
     });
   };
 
-  const handleAssignTask = (task) => {
-    assignTask.mutate({
-      projectId: task.projectId,
-      taskId: task.id,
-      userId: user.id,
-    });
+  const handleAssignTask = async (task) => {
+    if (assignTask.isPending) return;
+    try {
+      await assignTask.mutateAsync({
+        projectId: task.projectId,
+        taskId: task.id,
+        userId: user.id,
+      });
+    } catch {
+      // Error toast handled by useAssignTask onError
+    }
   };
 
-  const handleTaskSubmit = ({ projectId, taskId, data }) => {
+  const handleTaskSubmit = async ({ projectId, taskId, data }) => {
     const targetProjectId = taskId
       ? projectId
       : createTaskProjectId || projectId;
 
     if (taskId) {
-      updateTask.mutate({ projectId: targetProjectId, taskId, data });
-      setShowTaskForm(false);
-      setEditingTask(null);
+      await updateTask.mutateAsync({ projectId: targetProjectId, taskId, data });
     } else {
-      createTask.mutate({ projectId: targetProjectId, data });
+      await createTask.mutateAsync({ projectId: targetProjectId, data });
     }
   };
 
@@ -495,6 +498,7 @@ export const TasksPage = () => {
                 users
               : createTaskMembers
           }
+          users={users}
         />
       )}
 

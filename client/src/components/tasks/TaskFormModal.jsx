@@ -10,6 +10,7 @@ export const TaskFormModal = ({
   task,
   projectId,
   members,
+  users,
 }) => {
   const [formData, setFormData] = useState({
     title: task?.title || '',
@@ -24,6 +25,7 @@ export const TaskFormModal = ({
   });
 
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validate = () => {
     const newErrors = {};
@@ -43,9 +45,17 @@ export const TaskFormModal = ({
     }
   };
 
+  const getUserEmail = (userId) => {
+    if (!userId) return null;
+    const user = users?.find((u) => u.id === userId);
+    return user ? user.email : null;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+
+    setIsSubmitting(true);
 
     const payload = {
       title: formData.title.trim(),
@@ -60,13 +70,13 @@ export const TaskFormModal = ({
 
     try {
       if (task) {
-        onSuccess({
+        await onSuccess({
           projectId,
           taskId: task.id,
           data: payload,
         });
       } else {
-        onSuccess({ projectId, data: payload });
+        await onSuccess({ projectId, data: payload });
       }
       setFormData({
         title: '',
@@ -81,6 +91,8 @@ export const TaskFormModal = ({
       const message =
         error.response?.data?.error?.message || 'Failed to save task';
       toast.error(message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -93,7 +105,7 @@ export const TaskFormModal = ({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md p-6 mx-4">
+      <div className="relative z-50 bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 mx-4">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-bold text-gray-900">
             {task ? 'Edit Task' : 'Create Task'}
@@ -175,7 +187,7 @@ export const TaskFormModal = ({
               <option value="">Unassigned</option>
               {availableMembers.map((m) => {
                 const memberId = m.user?.id || m.user;
-                const memberEmail = m.user?.email || 'Unknown';
+                const memberEmail = getUserEmail(memberId) || 'Unknown';
                 return (
                   <option key={memberId} value={memberId}>
                     {memberEmail}
@@ -189,15 +201,19 @@ export const TaskFormModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              disabled={isSubmitting}
+              className="flex-1 py-2.5 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-70"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
+              disabled={isSubmitting}
+              className="flex-1 py-2.5 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {task ? 'Save Changes' : 'Create Task'}
+              {isSubmitting
+                ? task ? 'Saving...' : 'Creating...'
+                : task ? 'Save Changes' : 'Create Task'}
             </button>
           </div>
         </form>

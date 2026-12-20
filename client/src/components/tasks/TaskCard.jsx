@@ -112,7 +112,7 @@ export const TaskCard = ({ task, onUpdate, onDelete, onAssign, draggable = false
         )}
       </div>
 
-      {!isAssignee && assignedToId !== user?.id && onAssign && (
+      {!isAssignee && onAssign && (
         <button
           onClick={() => onAssign(task)}
           className="w-full py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors disabled:opacity-70 flex items-center justify-center gap-2"

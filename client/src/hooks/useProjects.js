@@ -119,6 +119,14 @@ export const useTask = (projectId, taskId) => {
   });
 };
 
+export const useTasks = (projectId) => {
+  return useQuery({
+    queryKey: projectKeys.tasks(projectId),
+    queryFn: () => projectApi.listTasks(projectId),
+    enabled: !!projectId,
+  });
+};
+
 // --- Task Mutations ---
 
 export const useCreateTask = () => {
@@ -161,7 +169,7 @@ export const useDeleteTask = (options = {}) => {
   });
 };
 
-export const useAssignTask = () => {
+export const useAssignTask = (options = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -171,6 +179,8 @@ export const useAssignTask = () => {
       queryClient.invalidateQueries({ queryKey: projectKeys.tasks(projectId) });
       queryClient.invalidateQueries({ queryKey: projectKeys.task(projectId, taskId) });
       queryClient.invalidateQueries({ queryKey: projectKeys.detail(projectId) });
+      options.onSuccess?.();
     },
+    onError: options.onError,
   });
 };

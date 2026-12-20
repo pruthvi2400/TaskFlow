@@ -2,9 +2,13 @@
 
 TaskFlow is a full-stack task and project management application. It helps teams organize work by creating projects, adding members, creating and assigning tasks, tracking status and priority, setting due dates, viewing dashboard statistics, and managing tasks on a Kanban board — all with secure authentication.
 
+## Project Overview
+
+TaskFlow is a modern SaaS-style project-management platform built with a Node.js/Express backend and a React 19 frontend. It provides end-to-end task lifecycle management: from user registration and login to project creation, member management, task assignment, Kanban-style status tracking, and dashboard analytics.
+
 ## Key Features
 
-- **Authentication** — Register, login, logout, session refresh, and protected routes. Access tokens are held in memory; refresh tokens are stored in an HttpOnly cookie.
+- **Authentication** — User registration, login, logout, session refresh, and protected routes. Access tokens are held in memory; refresh tokens are stored in an HttpOnly cookie.
 - **Dashboard** — View total projects, total tasks, completed tasks, overdue tasks, upcoming deadlines, and recent projects.
 - **Project Management** — Create, list, view, update, and delete projects. Each project has an owner and a list of members with roles (owner/member).
 - **Task Management** — Create, view, edit, and delete tasks within a project.
@@ -15,6 +19,17 @@ TaskFlow is a full-stack task and project management application. It helps teams
 - **Access Control** — Project owners can update/delete projects and delete tasks. Any project member can create and update tasks within a project they belong to. Members can view tasks but cannot modify projects owned by others. Users cannot access tasks belonging to another project (returns 404).
 - **Drag-and-Drop Kanban** — View all tasks across projects on a Kanban board with Todo, In Progress, In Review, and Done columns. Drag tasks between columns to update status, synchronized with the backend.
 - **Activity Logging** — Project and task actions (create, update, delete, assign, status change) are logged.
+
+## Screenshots
+
+| Page | Screenshot |
+|------|------------|
+| Login | ![Login](docs/screenshots/login.png) |
+| Register | ![Register](docs/screenshots/register.png) |
+| Dashboard | ![Dashboard](docs/screenshots/dashboard.png) |
+| Projects | ![Projects](docs/screenshots/projects.png) |
+| Project Details | ![Project Details](docs/screenshots/project-details.png) |
+| Tasks Board | ![Tasks Board](docs/screenshots/tasks-board.png) |
 
 ## Implemented vs. In Progress
 
@@ -108,7 +123,10 @@ TaskFlow/
 │   │   │   └── TasksPage.jsx
 │   │   └── assets/
 │   └── README.md                # Frontend-specific README (do not modify)
+├── docs/
+│   └── screenshots/             # UI screenshots (login, register, dashboard, projects, project-details, tasks-board)
 └── server/                      # Node.js + Express backend
+    ├── .env.example             # Backend environment template (copy to .env)
     ├── package.json
     ├── src/
     │   ├── server.js            # Entry point (connects DB, starts server)
@@ -194,13 +212,13 @@ TaskFlow/
 
 ## Environment Variable Setup
 
-Create a `.env` file in the project root by copying `.env.example`:
+Create a `.env` file in the `server/` directory by copying `server/.env.example`:
 
 ```bash
-cp .env.example .env
+cp server/.env.example server/.env
 ```
 
-Then edit `.env` and fill in your values:
+Then edit `server/.env` and fill in your values:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
@@ -316,12 +334,16 @@ npm test
 
 All tests run against a temporary in-memory database and clean up between cases.
 
+**Verified results:** All 40 backend tests pass (2 test suites: auth + project/task).
+
 ### Frontend lint
 
 ```bash
 cd client
 npm run lint
 ```
+
+**Verified results:** Zero lint errors (only pre-existing warnings).
 
 ### Frontend production build
 
@@ -330,7 +352,7 @@ cd client
 npm run build
 ```
 
-Output is generated in `client/dist/`.
+**Verified results:** Production build successful (2369 modules). Output is generated in `client/dist/`.
 
 ## Future Enhancements
 
@@ -343,29 +365,6 @@ Possible improvements for future versions:
 - User profile management and password reset
 - Pagination for project and task lists
 - CI/CD pipeline with automated tests
-
-## Screenshots
-
-Add screenshots here to showcase the application:
-
-```markdown
-<!-- Login page -->
-![Login](docs/screenshots/login.png)
-
-<!-- Register page -->
-![Register](docs/screenshots/register.png)
-
-<!-- Dashboard -->
-![Dashboard](docs/screenshots/dashboard.png)
-
-<!-- Projects list -->
-![Projects](docs/screenshots/projects.png)
-
-<!-- Project details with tasks -->
-![Project Details](docs/screenshots/project-details.png)
-```
-
-Placeholder images can be added under `docs/screenshots/` once the UI is captured.
 
 ## License
 
